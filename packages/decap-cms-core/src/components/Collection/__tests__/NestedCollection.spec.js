@@ -267,6 +267,68 @@ describe('NestedCollection', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it('should display folder name when subfolders is true', () => {
+    const collectionWithSubfolders = fromJS({
+      name: 'docs',
+      label: 'Docs',
+      folder: 'docs-site',
+      fields: [{ name: 'title', widget: 'string' }],
+      nested: {
+        depth: 10,
+      },
+    });
+
+    const entries = fromJS([
+      { path: 'docs-site/Folder1/file1.md', data: { title: 'My File Title' } },
+      { path: 'docs-site/Folder1/file2.md', data: { title: 'Second File Title' } },
+      { path: 'docs-site/Folder2/another.md', data: { title: 'Another File' } },
+      { path: 'docs-site/Folder2/another2.md', data: { title: 'Another File 2' } },
+    ]);
+
+    const { getByTestId } = render(
+      <MemoryRouter>
+        <NestedCollection collection={collectionWithSubfolders} entries={entries} />
+      </MemoryRouter>,
+    );
+
+    // expand the root
+    fireEvent.click(getByTestId('/'));
+
+    // Should display folder names, not file titles
+    expect(getByTestId('/Folder1')).toHaveTextContent('Folder1');
+    expect(getByTestId('/Folder2')).toHaveTextContent('Folder2');
+  });
+
+  it('should display folder name when subfolders is explicitly true', () => {
+    const collectionWithSubfolders = fromJS({
+      name: 'docs',
+      label: 'Docs',
+      folder: 'docs-site',
+      fields: [{ name: 'title', widget: 'string' }],
+      nested: {
+        depth: 10,
+        subfolders: true,
+      },
+    });
+
+    const entries = fromJS([
+      { path: 'docs-site/MyFolder/file1.md', data: { title: 'File Title 1' } },
+      { path: 'docs-site/MyFolder/file2.md', data: { title: 'File Title 2' } },
+    ]);
+
+    const { getByTestId } = render(
+      <MemoryRouter>
+        <NestedCollection collection={collectionWithSubfolders} entries={entries} />
+      </MemoryRouter>,
+    );
+
+    // expand the root
+    fireEvent.click(getByTestId('/'));
+
+    // Should display folder name, not the first file's title
+    expect(getByTestId('/MyFolder')).toHaveTextContent('MyFolder');
+  });
+
   describe('getTreeData', () => {
     it('should return nested tree data from entries', () => {
       const entries = fromJS([

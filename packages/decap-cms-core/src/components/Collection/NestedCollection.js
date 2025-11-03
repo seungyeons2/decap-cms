@@ -67,19 +67,24 @@ const TreeNavLink = styled(NavLink)`
   `};
 `;
 
-function getNodeTitle(node) {
-  const title = node.isRoot
-    ? node.title
-    : node.children.find(c => !c.isDir && c.title)?.title || node.title;
-  return title;
+function getNodeTitle(node, subfolders = true) {
+  if (node.isRoot) {
+    return node.title;
+  }
+
+  if (!subfolders && node.isDir) {
+    return node.children.find(c => !c.isDir && c.title)?.title || node.title;
+  }
+
+  return node.title;
 }
 
 function TreeNode(props) {
   const { collection, treeData, depth = 0, onToggle } = props;
   const collectionName = collection.get('name');
 
-  const sortedData = sortBy(treeData, getNodeTitle);
   const subfolders = collection.get('nested')?.get('subfolders') !== false;
+  const sortedData = sortBy(treeData, node => getNodeTitle(node, subfolders));
   return sortedData.map(node => {
     const leaf =
       depth > 0 &&
@@ -93,7 +98,7 @@ function TreeNode(props) {
     if (depth > 0) {
       to = `${to}/filter${node.path}`;
     }
-    const title = getNodeTitle(node);
+    const title = getNodeTitle(node, subfolders);
 
     const hasChildren =
       depth === 0 ||

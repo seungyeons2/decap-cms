@@ -282,3 +282,17 @@ collections: # A list of collections the CMS should be able to edit
         name: title
         widget: string
     meta: { path: { widget: string, label: 'Path', index_file: 'index' } }
+
+  - name: docs # nested collection for testing folder display issue
+    label: Docs
+    label_singular: 'Doc'
+    folder: docs-site
+    extension: md
+    create: true
+    nested:
+      depth: 10
+      summary: '{{dirname}}'
+    summary: '{{dirname}}/{{filename}}.{{extension}}'
+    fields:
+      - { label: 'Title', name: 'title', widget: 'string', required: false }
+      - { label: 'Body', name: 'body', widget: 'markdown', required: false }
